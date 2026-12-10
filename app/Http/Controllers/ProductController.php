@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Product;
+use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class ProductController extends Controller
 {
@@ -64,5 +65,15 @@ class ProductController extends Controller
 
         return redirect('/products')
             ->with('success', 'Data bunga berhasil dihapus!');
+    }
+
+    // Download data bunga dalam bentuk PDF
+    public function downloadPdf()
+    {
+        $products = Product::all();
+
+        $pdf = Pdf::loadView('products.pdf', compact('products'));
+
+        return $pdf->download('Data_Bunga.pdf');
     }
 }

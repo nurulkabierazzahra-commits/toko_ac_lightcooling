@@ -36,6 +36,24 @@
             background: #a0134a;
         }
 
+        .btn-pdf {
+            background: #ffffff;
+            color: #c2185b;
+            border: 1.5px solid #c2185b;
+            padding: 8.5px 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-pdf:hover {
+            background: #fce4ec;
+        }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -64,7 +82,7 @@
 
     <div class="container">
 
-        <!-- Header & Tombol Tambah Modal -->
+        <!-- Header & Tombol Tambah Modal + Export PDF -->
         <div class="flex items-center justify-between mb-4">
             <div>
                 <h2 class="text-2xl font-bold">🌷 TOKO BUNGA</h2>
@@ -72,6 +90,11 @@
             </div>
 
             <div class="flex items-center gap-3">
+                <a href="{{ route('products.downloadPdf') }}" class="btn-pdf">
+                    <span class="material-icons text-base">picture_as_pdf</span>
+                    Export PDF
+                </a>
+
                 <button type="button" onclick="bukaModalTambah()" class="btn-simpan">
                     + Tambah Item
                 </button>

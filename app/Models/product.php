@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Transaction;
 
 class Product extends Model
 {
@@ -14,4 +15,10 @@ class Product extends Model
         'harga',
         'deskripsi'
     ];
+
+    // Relasi produk dengan transaksi
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
 }
