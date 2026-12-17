@@ -7,6 +7,26 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Light Cooling setup
+
+Configure `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in your local `.env` file. Keep `.env` private and do not commit it. Start the configured database, then run:
+
+```sh
+php artisan migrate --seed
+```
+
+This adds AC brand/type/capacity fields, creates or updates the Light Cooling admin, and inserts sample AC products when the catalog has no AC entries. The sample prices and stock counts are for demonstration and should be adjusted for your shop.
+
+## Run Light Cooling
+
+From the `TOKO_AC` project folder, start the app with:
+
+```sh
+composer run dev
+```
+
+Open **http://127.0.0.1:8011** for Light Cooling. This project uses its own port so it does not open another Laragon project that is running on a different address.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

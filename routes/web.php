@@ -47,6 +47,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/transactions', [TransactionController::class, 'store'])
         ->name('transactions.store');
 
+    Route::get('/transactions/download-pdf', [TransactionController::class, 'downloadHistoryPdf'])
+        ->name('transactions.historyPdf');
+
+    Route::get('/transactions/{transaction}/pdf', [TransactionController::class, 'downloadPdf'])
+        ->name('transactions.pdf');
+
 
     // Rute Logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

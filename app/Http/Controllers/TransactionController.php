@@ -6,7 +6,9 @@ use App\Models\Product;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class TransactionController extends Controller
 {
@@ -21,7 +23,7 @@ class TransactionController extends Controller
     // Menampilkan halaman buat transaksi
     public function create()
     {
-        $products = Product::where('stok', '>', 0)->get();
+        $products = Product::whereNotNull('brand')->where('stok', '>', 0)->get();
 
         return view('transactions.create', compact('products'));
     }
@@ -29,46 +31,71 @@ class TransactionController extends Controller
     // Menyimpan transaksi
     public function store(Request $request)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
+        $validated = $request->validate([
+            'product_id' => ['required', Rule::exists('products', 'id')->whereNotNull('brand')],
             'jumlah' => 'required|integer|min:1',
             'bayar' => 'required|integer|min:1',
         ]);
 
-        DB::transaction(function () use ($request) {
-            $product = Product::where('id', $request->product_id)
+        $productId = (int) $validated['product_id'];
+        $quantity = (int) $validated['jumlah'];
+        $paid = (int) $validated['bayar'];
+
+        $transaction = DB::transaction(function () use ($productId, $quantity, $paid) {
+            $product = Product::whereNotNull('brand')
+                ->where('id', $productId)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            if ($request->jumlah > $product->stok) {
+            if ($quantity > $product->stok) {
                 throw ValidationException::withMessages([
-                    'jumlah' => 'Stok bunga tidak mencukupi!',
+                    'jumlah' => 'Stok AC tidak mencukupi!',
                 ]);
             }
 
-            $total = $product->harga * $request->jumlah;
+            $total = $product->harga * $quantity;
 
-            if ($request->bayar < $total) {
+            if ($paid < $total) {
                 throw ValidationException::withMessages([
                     'bayar' => 'Uang pembayaran masih kurang!',
                 ]);
             }
 
-            Transaction::create([
+            $transaction = Transaction::create([
                 'product_id' => $product->id,
-                'nama_barang' => $product->nama_barang,
-                'jumlah' => $request->jumlah,
+                'nama_barang' => trim($product->brand.' '.$product->nama_barang.' · '.$product->kapasitas),
+                'jumlah' => $quantity,
                 'harga_satuan' => $product->harga,
                 'total' => $total,
-                'bayar' => $request->bayar,
-                'kembalian' => $request->bayar - $total,
+                'bayar' => $paid,
+                'kembalian' => $paid - $total,
             ]);
 
-            // Mengurangi stok bunga
-            $product->decrement('stok', $request->jumlah);
+            // Mengurangi stok AC
+            $product->decrement('stok', $quantity);
+
+            return $transaction;
         });
 
         return redirect()->route('transactions.index')
+            ->with('printed_transaction_id', $transaction->id)
             ->with('success', 'Transaksi berhasil disimpan!');
+    }
+
+    public function downloadPdf(Transaction $transaction)
+    {
+        $pdf = Pdf::loadView('transactions.pdf', [
+            'transaction' => $transaction,
+        ]);
+
+        return $pdf->download('Nota-Transaksi-'.$transaction->id.'.pdf');
+    }
+
+    public function downloadHistoryPdf()
+    {
+        $transactions = Transaction::latest()->get();
+        $pdf = Pdf::loadView('transactions.history-pdf', compact('transactions'));
+
+        return $pdf->download('Riwayat-Transaksi-AC.pdf');
     }
 }

@@ -3,77 +3,75 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    // Menampilkan data bunga
+    // Menampilkan katalog AC
     public function index()
     {
-        $products = Product::all();
+        $products = Product::whereNotNull('brand')->get();
 
         return view('products.index', compact('products'));
     }
 
-    // Menambahkan data bunga
+    // Menambahkan produk AC
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nama_barang' => 'required',
+            'brand' => 'required|string|max:100',
+            'tipe_ac' => 'required|string|max:100',
+            'kapasitas' => 'required|string|max:30',
             'stok' => 'required|integer',
             'harga' => 'required|integer',
-            'deskripsi' => 'nullable'
+            'deskripsi' => 'nullable',
         ]);
 
-        Product::create([
-            'nama_barang' => $request->nama_barang,
-            'stok' => $request->stok,
-            'harga' => $request->harga,
-            'deskripsi' => $request->deskripsi
-        ]);
+        $validated['deskripsi'] = $validated['deskripsi'] ?? '';
+        Product::create($validated);
 
         return redirect('/products')
-            ->with('success', 'Data bunga berhasil ditambahkan!');
+            ->with('success', 'Produk AC berhasil ditambahkan!');
     }
 
-    // Memperbarui data bunga
+    // Memperbarui produk AC
     public function update(Request $request, Product $product)
     {
-        $request->validate([
+        $validated = $request->validate([
             'nama_barang' => 'required',
+            'brand' => 'required|string|max:100',
+            'tipe_ac' => 'required|string|max:100',
+            'kapasitas' => 'required|string|max:30',
             'stok' => 'required|integer',
             'harga' => 'required|integer',
-            'deskripsi' => 'nullable'
+            'deskripsi' => 'nullable',
         ]);
 
-        $product->update([
-            'nama_barang' => $request->nama_barang,
-            'stok' => $request->stok,
-            'harga' => $request->harga,
-            'deskripsi' => $request->deskripsi
-        ]);
+        $validated['deskripsi'] = $validated['deskripsi'] ?? '';
+        $product->update($validated);
 
         return redirect('/products')
-            ->with('success', 'Data bunga berhasil diperbarui!');
+            ->with('success', 'Produk AC berhasil diperbarui!');
     }
 
-    // Menghapus data bunga
+    // Menghapus produk AC
     public function destroy(Product $product)
     {
         $product->delete();
 
         return redirect('/products')
-            ->with('success', 'Data bunga berhasil dihapus!');
+            ->with('success', 'Produk AC berhasil dihapus!');
     }
 
-    // Download data bunga dalam bentuk PDF
+    // Download katalog AC dalam bentuk PDF
     public function downloadPdf()
     {
-        $products = Product::all();
+        $products = Product::whereNotNull('brand')->get();
 
         $pdf = Pdf::loadView('products.pdf', compact('products'));
 
-        return $pdf->download('Data_Bunga.pdf');
+        return $pdf->download('Katalog_AC.pdf');
     }
 }

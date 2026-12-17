@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Riwayat Transaksi - Flower of Life</title>
+    <title>Riwayat Transaksi AC — Light Cooling</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -12,7 +12,7 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: #fff5f7;
+            background: #f4f8fc;
             padding: 30px;
         }
 
@@ -23,7 +23,7 @@
         }
 
         h2 {
-            color: #c2185b;
+            color: #1769aa;
         }
 
         table {
@@ -40,7 +40,7 @@
         }
 
         th {
-            background: #c2185b;
+            background: #1769aa;
             color: white;
         }
     </style>
@@ -59,48 +59,61 @@
         <div class="flex justify-between items-center mb-5">
             <div>
                 <h2 class="text-2xl font-bold">
-                    🌷 Riwayat Transaksi
+                    ❄ Riwayat Transaksi
                 </h2>
 
                 <p class="text-gray-500 text-sm mt-1">
-                    Daftar seluruh transaksi penjualan bunga.
+                    Daftar seluruh transaksi penjualan AC.
                 </p>
             </div>
 
-            <a href="{{ route('transactions.create') }}"
-               class="bg-pink-700 hover:bg-pink-800 text-white px-4 py-2 rounded-lg flex items-center gap-2">
-
-                <span class="material-icons text-base">add</span>
-                Buat Transaksi
-            </a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('transactions.historyPdf') }}"
+                   class="border border-blue-700 text-blue-700 hover:bg-blue-50 px-4 py-2 rounded-lg flex items-center gap-2">
+                    <span class="material-icons text-base">picture_as_pdf</span>
+                    PDF Riwayat
+                </a>
+                <a href="{{ route('transactions.create') }}"
+                   class="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                    <span class="material-icons text-base">add</span>
+                    Buat Transaksi
+                </a>
+            </div>
         </div>
 
         {{-- Notifikasi --}}
         @if(session('success'))
             <div class="bg-green-50 border border-green-300 text-green-700 px-4 py-3 rounded mb-5">
                 {{ session('success') }}
+                @if(session('printed_transaction_id'))
+                    <a href="{{ route('transactions.pdf', session('printed_transaction_id')) }}"
+                       class="inline-flex items-center gap-1 ml-3 font-semibold text-blue-700 hover:text-blue-900">
+                        <span class="material-icons text-base">print</span>
+                        Cetak nota PDF
+                    </a>
+                @endif
             </div>
         @endif
 
         {{-- Jumlah Transaksi --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
 
-            <div class="bg-pink-50 p-5 rounded-xl">
+            <div class="bg-blue-50 p-5 rounded-xl">
                 <p class="text-gray-500 text-sm">
                     Total Transaksi
                 </p>
 
-                <h3 class="text-2xl font-bold text-pink-700 mt-1">
+                <h3 class="text-2xl font-bold text-blue-700 mt-1">
                     {{ $transactions->count() }}
                 </h3>
             </div>
 
-            <div class="bg-pink-50 p-5 rounded-xl">
+            <div class="bg-blue-50 p-5 rounded-xl">
                 <p class="text-gray-500 text-sm">
                     Total Penjualan
                 </p>
 
-                <h3 class="text-2xl font-bold text-pink-700 mt-1">
+                <h3 class="text-2xl font-bold text-blue-700 mt-1">
                     Rp {{ number_format($transactions->sum('total'), 0, ',', '.') }}
                 </h3>
             </div>
@@ -119,12 +132,13 @@
                     <tr>
                         <th>No</th>
                         <th>Tanggal</th>
-                        <th>Nama Bunga</th>
+                        <th>Produk AC</th>
                         <th>Jumlah</th>
                         <th>Harga Satuan</th>
                         <th>Total</th>
                         <th>Bayar</th>
                         <th>Kembalian</th>
+                        <th>PDF</th>
                     </tr>
                 </thead>
 
@@ -151,7 +165,7 @@
                                 Rp {{ number_format($transaction->harga_satuan, 0, ',', '.') }}
                             </td>
 
-                            <td class="font-semibold text-pink-700">
+                            <td class="font-semibold text-blue-700">
                                 Rp {{ number_format($transaction->total, 0, ',', '.') }}
                             </td>
 
@@ -162,13 +176,21 @@
                             <td class="text-green-700 font-semibold">
                                 Rp {{ number_format($transaction->kembalian, 0, ',', '.') }}
                             </td>
+                            <td class="text-center">
+                                <a href="{{ route('transactions.pdf', $transaction->id) }}"
+                                   class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50"
+                                   title="Cetak nota PDF"
+                                   aria-label="Cetak nota PDF">
+                                    <span class="material-icons text-base">picture_as_pdf</span>
+                                </a>
+                            </td>
                         </tr>
 
                     @empty
 
                         <tr>
-                            <td colspan="8" class="text-center text-gray-500 py-8">
-                                <span class="material-icons text-4xl text-pink-300">
+                            <td colspan="9" class="text-center text-gray-500 py-8">
+                                <span class="material-icons text-4xl text-blue-300">
                                     receipt_long
                                 </span>
 

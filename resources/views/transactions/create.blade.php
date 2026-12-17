@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Buat Transaksi - Flower of Life</title>
+    <title>Transaksi AC — Light Cooling</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -12,7 +12,7 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: #fff5f7;
+            background: #f4f8fc;
             padding: 30px;
         }
 
@@ -23,11 +23,11 @@
         }
 
         h2 {
-            color: #c2185b;
+            color: #1769aa;
         }
 
-        .btn-pink {
-            background: #c2185b;
+        .btn-blue {
+            background: #1769aa;
             color: white;
             padding: 11px 20px;
             border-radius: 6px;
@@ -35,8 +35,8 @@
             cursor: pointer;
         }
 
-        .btn-pink:hover {
-            background: #a0134a;
+        .btn-blue:hover {
+            background: #125487;
         }
 
         .form-control {
@@ -49,7 +49,7 @@
 
         .form-control:focus {
             outline: none;
-            border-color: #c2185b;
+            border-color: #1769aa;
         }
     </style>
 </head>
@@ -65,14 +65,14 @@
 
         <div class="flex justify-between items-center mb-6">
             <div>
-                <h2 class="text-2xl font-bold">🌷 Buat Transaksi</h2>
+                <h2 class="text-2xl font-bold">❄ Buat Transaksi</h2>
                 <p class="text-gray-500 text-sm mt-1">
-                    Masukkan data pembelian bunga.
+                    Masukkan detail pembelian AC.
                 </p>
             </div>
 
             <a href="{{ route('transactions.index') }}"
-               class="text-pink-700 hover:text-pink-900 flex items-center gap-1">
+               class="text-blue-700 hover:text-blue-900 flex items-center gap-1">
                 <span class="material-icons">history</span>
                 Riwayat Transaksi
             </a>
@@ -89,7 +89,7 @@
             </div>
         @endif
 
-        <form action="{{ route('transactions.store') }}" method="POST">
+        <form id="transaction-form" action="{{ route('transactions.store') }}" method="POST">
             @csrf
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -97,13 +97,13 @@
                 {{-- Pilih Produk --}}
                 <div>
                     <label class="font-semibold text-gray-700">
-                        Pilih Bunga
+                        Pilih Produk AC
                     </label>
 
                     <select name="product_id" id="product_id"
                             class="form-control" required>
 
-                        <option value="">-- Pilih Bunga --</option>
+                        <option value="">-- Pilih Produk AC --</option>
 
                         @forelse($products as $product)
                             <option value="{{ $product->id }}"
@@ -111,12 +111,12 @@
                                     data-stok="{{ $product->stok }}"
                                     {{ old('product_id') == $product->id ? 'selected' : '' }}>
 
-                                {{ $product->nama_barang }}
+                                {{ $product->brand }} {{ $product->nama_barang }} · {{ $product->kapasitas }}
                                 (Stok: {{ $product->stok }})
                             </option>
                         @empty
                             <option value="" disabled>
-                                Belum ada produk dengan stok tersedia
+                                Belum ada produk AC dengan stok tersedia
                             </option>
                         @endforelse
 
@@ -137,7 +137,7 @@
                            value="{{ old('jumlah', 1) }}"
                            required>
                     <small id="info-stok" class="text-gray-500">
-                        Pilih bunga terlebih dahulu.
+                        Pilih produk AC terlebih dahulu.
                     </small>
                 </div>
 
@@ -162,7 +162,7 @@
 
                     <input type="text"
                            id="total"
-                           class="form-control bg-pink-50 font-bold text-pink-700"
+                           class="form-control bg-blue-50 font-bold text-blue-700"
                            value="Rp 0"
                            readonly>
                 </div>
@@ -199,8 +199,8 @@
             </div>
 
             {{-- Ringkasan --}}
-            <div class="bg-pink-50 rounded-xl p-5 mt-7">
-                <h3 class="font-bold text-pink-700 mb-3">
+            <div class="bg-blue-50 rounded-xl p-5 mt-7">
+                <h3 class="font-bold text-blue-700 mb-3">
                     Ringkasan Pembayaran
                 </h3>
 
@@ -229,7 +229,7 @@
                 </a>
 
                 <button type="submit"
-                        class="btn-pink flex items-center gap-2"
+                        class="btn-blue flex items-center gap-2"
                         @if($products->isEmpty()) disabled @endif>
                     <span class="material-icons text-base">payments</span>
                     Proses Transaksi
@@ -298,7 +298,7 @@
                 infoStok.className = 'text-gray-500 text-sm';
             }
         } else {
-            infoStok.textContent = 'Pilih bunga terlebih dahulu.';
+            infoStok.textContent = 'Pilih produk AC terlebih dahulu.';
             infoStok.className = 'text-gray-500 text-sm';
         }
     }
@@ -307,14 +307,14 @@
     jumlah.addEventListener('input', hitungTransaksi);
     bayar.addEventListener('input', hitungTransaksi);
 
-    document.querySelector('form').addEventListener('submit', function(e) {
+    document.getElementById('transaction-form').addEventListener('submit', function(e) {
         const jumlahBeli = Number(jumlah.value);
         const uangBayar = Number(bayar.value);
         const totalHarga = hargaProduk * jumlahBeli;
 
         if (!produk.value || jumlahBeli < 1 || jumlahBeli > stokProduk) {
             e.preventDefault();
-            alert('Periksa kembali pilihan bunga dan jumlah pembelian!');
+            alert('Periksa kembali pilihan AC dan jumlah pembelian!');
         } else if (uangBayar < totalHarga) {
             e.preventDefault();
             alert('Uang pembayaran masih kurang!');
